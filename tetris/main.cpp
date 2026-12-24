@@ -6,7 +6,7 @@ void gotoxy(int x, int y) {
     Pos.X = x;
     Pos.Y = y;
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), Pos);
-}
+} // 기본 세팅
 
 char block_L[4][4] = {
     { 0,0,0,0 },
@@ -30,7 +30,6 @@ void make_block(int x, int y) {
     }
     
 }
-
 void delete_block(int x, int y) {
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 4; i++) {
