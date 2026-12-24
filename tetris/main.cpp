@@ -11,31 +11,24 @@ void gotoxy(int x, int y) {
 void main()
 {
     gotoxy(0, 0);
-    printf("*");
     
-    Sleep(300);
-    printf("*");
+    for (int i = 0; i < 5; i++) {
+        printf("*");
+        Sleep(300);
+    }
 
-    Sleep(300);
-    printf("*");
+    //----------------------------
 
-    Sleep(300);
-    printf("*");
-
-    Sleep(300);
-    printf("*");
-
-    //-----------------
-    Sleep(300);
     printf("\b ");
     Sleep(300);
-    printf("\b\b ");
+
+    for (int i = 0; i < 5; i++) {
+        printf("\b\b ");
+        Sleep(300);
+    }
+
+    printf("\b");
     Sleep(300);
-    printf("\b\b\b ");
-    Sleep(300);
-    printf("\b\b\b\b ");
-    Sleep(300);
-    printf("\b\b\b\b\b ");
 
     //----------------------------
 
