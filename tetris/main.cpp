@@ -14,8 +14,10 @@ void main()
 
     printf("haha \n");
 
+    printf("haha \n");
 
     while (1);
 
+    while (1);
 
 }
