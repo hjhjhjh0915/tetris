@@ -11,13 +11,37 @@ void gotoxy(int x, int y) {
 void main()
 {
     gotoxy(0, 0);
+    printf("*");
+    
+    Sleep(300);
+    printf("*");
 
-    printf("haha \n");
+    Sleep(300);
+    printf("*");
 
-    printf("haha \n");
+    Sleep(300);
+    printf("*");
+
+    Sleep(300);
+    printf("*");
+
+    //-----------------
+    Sleep(300);
+    printf("\b ");
+    Sleep(300);
+    printf("\b\b ");
+    Sleep(300);
+    printf("\b\b\b ");
+    Sleep(300);
+    printf("\b\b\b\b ");
+    Sleep(300);
+    printf("\b\b\b\b\b ");
+
+    //----------------------------
 
     while (1);
 
-    while (1);
+
+    
 
 }
