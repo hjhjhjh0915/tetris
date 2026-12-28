@@ -2,6 +2,10 @@
 #include<windows.h> // API 사용을 위한 헤더
 #include<conio.h>
 
+int x = 3;
+int y = 1;
+int count = 0;
+
 void gotoxy(int x, int y) {
     COORD Pos; // 커서의 좌표를 저장하는 구조체
     Pos.X = x;
@@ -107,82 +111,6 @@ void delete_block(int x, int y) {
     }
 }
 
-void func(){
-    //gotoxy(0, 0);
-    //
-    //int n = 5;
-
-    //for (int i = 0; i < n; i++) {
-    //    printf("*");
-    //    Sleep(300);
-    //}
-
-    ////----------------------------
-
-    //printf("\b ");
-    //Sleep(300);
-
-    //for (int i = 0; i < (n-1); i++) {
-    //    printf("\b\b ");
-    //    Sleep(300);
-    //}
-
-    //printf("\b");
-    //Sleep(300);
-
-    //----------------------------
-
-
-    //for (int i = 0; i < 5; i++) {
-    //    gotoxy(i, 0);
-    //    printf("*");
-    //    Sleep(300);
-    //}
-    //for (int i = 0; i < 5; i++) {
-    //    gotoxy(4-i, 0);
-    //    printf(" ");
-    //    Sleep(300);
-    //}
-
-    //---------------------------------------
-
-    //for (int i = 0; i < 10; i++) {
-    //    make_block(0, i);
-    //    Sleep(300);
-    //    delete_block(0, i);
-    //}
-
-
-
-
-    
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    while (1);
-}
-
 void make_background()
 {
     for (int j = 0; j < 22; j++)
@@ -202,9 +130,51 @@ void make_background()
     }
 }
 
-int x = 3;
-int y = 1;
-int count = 0;
+void make_background_value()
+{
+    for (int j = 0; j < 22; j++)
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            if (background[j][i] == 1)
+            {
+                if (i > 0 && i < 11 && j > 0 && j < 21)
+                {
+                    setcolor(4, 0);
+                }
+                else
+                {
+                    setcolor(7, 0);
+                }
+                gotoxy(i + 15, j);
+                printf("1");
+            }
+            else
+            {
+                setcolor(7, 0);
+                gotoxy(i + 15, j);
+                printf("0");
+            }
+        }
+    }
+}
+
+void insert_block(int x, int y) //블락값 1을 배경에 반영.
+{
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            if (block_L[j][i] == 1) //블락값이 1이면
+            {
+                background[j + y][i + x] = 1; //x, y를 기준으로 하는 i, j 위치에 값을 넣음.
+            }
+        }
+    }
+}
+
+
+
 
 void main()
 {
@@ -215,54 +185,82 @@ void main()
 
         if (_kbhit())
         {
+
             char key = _getch();
 
-            if (key == 'a' && x>0)
+            if (key == 'a')
             {
-                delete_block(x, y);
-                x--;
-                make_block(x, y);
+                int overlap_count = overlap_check(x-1, y);
+                if (overlap_count == 0)
+                {
+                    delete_block(x, y);
+                    x--;
+                    make_block(x, y);
+                }
+                
             }
-            else if (key == 'd'&&x<7)
+            else if (key == 'd')
             {
-                delete_block(x, y);
-                x++;
-                make_block(x, y);
+                int overlap_count = overlap_check(x + 1, y);
+                if (overlap_count == 0)
+                {
+                    delete_block(x, y);
+                    x++;
+                    make_block(x, y);
+                }
+
             }
-            else if (key == 's'&&y<18)
+            else if (key == 's')
             {
-                delete_block(x, y);
-                y++;
-                make_block(x, y);
+                int overlap_count = overlap_check(x, y+1);
+                if (overlap_count == 0)
+                {
+                    delete_block(x, y);
+                    y++;
+                    make_block(x, y);
+                }
+
             }
-            else if (key == 'w'&&y>0)
+            else if (key == 'w')
             {
-                delete_block(x, y);
-                y--;
-                make_block(x, y);
+                int overlap_count = overlap_check(x, y-1);
+                if (overlap_count == 0)
+                {
+                    delete_block(x, y);
+                    y--;
+                    make_block(x, y);
+                }
+
             }
         }
 
-        if (count == 30)
+        if (count == 50)
         {
             count = 0;
 
+            int overlap_count = overlap_check(x, y + 1); //임시로 아래쪽(y+1)을 체크하여 overlap이 있는지 체크한다.
 
-            if (y<18)
+            if (overlap_count == 0) //아래쪽이 overlap이 없을 때 블락을 지우고 그린다.
             {
                 delete_block(x, y);
                 y++;
                 make_block(x, y);
             }
-            overlap_check(x, y);
+            else //블락이 바닥에 닿았을 때 블락을 새로 내린다
+            {
+
+                insert_block(x, y);
+                make_background_value();
+
+                x = 3; // 새 블락 생성.
+                y = 1;
+            }
 
         }
-
+        
         count++;
         Sleep(10);
 
     }
-
-
 
 }
