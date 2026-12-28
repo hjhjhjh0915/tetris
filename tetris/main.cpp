@@ -6,6 +6,7 @@ int x = 3;
 int y = 1;
 int count = 0;
 int rotate = 0;
+int which_block = 0;
 
 void gotoxy(int x, int y) {
     COORD Pos; // 커서의 좌표를 저장하는 구조체
@@ -13,12 +14,10 @@ void gotoxy(int x, int y) {
     Pos.Y = y;
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), Pos);
 } // 기본 세팅
-
 void setcolor(int text_color, int bg_color)
 {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), text_color + (bg_color << 4));
 }
-
 char background[22][12] = {
     { 1,1,1,1,1,1,1,1,1,1,1,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
@@ -39,12 +38,12 @@ char background[22][12] = {
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
-    { 1,1,1,1,1,1,0,1,1,1,1,1 },
-    { 1,1,1,1,1,1,1,1,1,1,1,1 },
+    { 1,0,0,0,0,0,0,0,0,0,0,1 },
+    { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,1,1,1,1,1,1,1,1,1,1,1 },
 };
-
-char block_L[4][4][4] = {
+char block[2][4][4][4] = {
+{ //block_L[블락종류][회전][가로줄][세로줄]
 {
     { 0,0,0,0 },
     { 0,1,0,0 },
@@ -68,8 +67,33 @@ char block_L[4][4][4] = {
     { 0,0,1,0 },
     { 0,1,1,0 },
     { 0,0,0,0 }
-}};
-
+} },{
+{
+    { 0,0,0,0 },
+    { 0,1,1,0 },
+    { 0,1,1,0 },
+    { 0,0,0,0 }
+},
+{
+    { 0,0,0,0 },
+    { 0,1,1,0 },
+    { 0,1,1,0 },
+    { 0,0,0,0 }
+},
+{
+    { 0,0,0,0 },
+    { 0,1,1,0 },
+    { 0,1,1,0 },
+    { 0,0,0,0 }
+},
+{
+    { 0,0,0,0 },
+    { 0,1,1,0 },
+    { 0,1,1,0 },
+    { 0,0,0,0 }
+}
+}
+};
 int overlap_check(int x, int y)
 {
     int overlap_count = 0;
@@ -78,7 +102,7 @@ int overlap_check(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[rotate][j][i] == 1 && background[j + y][i + x] == 1)
+            if (block[which_block][rotate][j][i] == 1 && background[j + y][i + x] == 1)
             {
                 overlap_count++;
             }
@@ -90,8 +114,7 @@ int overlap_check(int x, int y)
 
     return overlap_count;
 }
-
-int overlap_check_rotate()
+int overlap_check_rotate(int x, int y, int rotate)
 {
     int overlap_count = 0;
     int rotate_temp = rotate; //rotate 변수는 바꾸면 안됨. 대신할 변수를 지정하였음.
@@ -102,12 +125,11 @@ int overlap_check_rotate()
         rotate_temp = 0;
     }
 
-
     for (int j = 0; j < 4; j++)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[rotate_temp][j][i] == 1 && background[j + y][i + x] == 1)
+            if (block[which_block][rotate_temp][j][i] == 1 && background[j + y][i + x] == 1)
             {
                 overlap_count++;
             }
@@ -119,19 +141,28 @@ int overlap_check_rotate()
 
     return overlap_count;
 }
-
 void make_block(int x, int y) {
 
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 4; i++) {
-            if (block_L[rotate][j][i] == 1) {
+            if (block[which_block][rotate][j][i] == 1) {
                 
-                gotoxy(i+x, j + y);
+                gotoxy(i + x, j + y);
 
                 if (background[j + y][i + x] == 1)
                     setcolor(1, 0);
                 else
-                    setcolor(4, 0);
+                {
+                    if (which_block == 0)
+                    {
+                        setcolor(4, 0);
+                    }
+                    else
+                    {
+                        setcolor(1, 0);
+                    }
+                }
+
 
                 printf("*");
                 
@@ -141,11 +172,10 @@ void make_block(int x, int y) {
     }
     setcolor(7, 0);
 }
-
 void delete_block(int x, int y) {
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 4; i++) {
-            if (block_L[rotate][j][i] == 1) {
+            if (block[which_block][rotate][j][i] == 1) {
                 gotoxy(i+x, j + y);
                 setcolor(7, 0);
 
@@ -159,7 +189,6 @@ void delete_block(int x, int y) {
         }
     }
 }
-
 void make_background()
 {
     for (int j = 0; j < 22; j++)
@@ -178,7 +207,6 @@ void make_background()
         }
     }
 }
-
 void make_background_value()
 {
     for (int j = 0; j < 22; j++)
@@ -189,7 +217,14 @@ void make_background_value()
             {
                 if (i > 0 && i < 11 && j > 0 && j < 21)
                 {
-                    setcolor(4, 0);
+                    if (block[which_block][rotate][j][i] == 1)
+                    {
+                        setcolor(4, 0);
+                    }
+                    else if (block[which_block][rotate][j][i] == 2)
+                    {
+                        setcolor(1, 0);
+                    }
                 }
                 else
                 {
@@ -207,21 +242,23 @@ void make_background_value()
         }
     }
 }
-
 void insert_block(int x, int y) //블락값 1을 배경에 반영.
 {
     for (int i = 0; i < 4; i++)
     {
         for (int j = 0; j < 4; j++)
         {
-            if (block_L[rotate][j][i] == 1) //블락값이 1이면
+            if (block[which_block][rotate][j][i] == 1) //블락값이 1이면
             {
                 background[j + y][i + x] = 1; //x, y를 기준으로 하는 i, j 위치에 값을 넣음.
+            }
+            if (block[which_block][rotate][j][i] == 2) //블락값이 2이면
+            {
+                background[j + y][i + x] = 2; //x, y를 기준으로 하는 i, j 위치에 값을 넣음.
             }
         }
     }
 }
-
 void line_check(int line_num)
 {
     int block_number_in_line = 0;
@@ -248,7 +285,6 @@ void line_check(int line_num)
     make_background();
     make_background_value();
 }
-
 
 void main()
 {
@@ -297,7 +333,7 @@ void main()
             }
             else if (key == 'r')
             {
-                int overlap_count = overlap_check_rotate();
+                int overlap_count = overlap_check_rotate(x, y, rotate);
                 if (overlap_count == 0)
                 {
                     delete_block(x, y);
@@ -330,11 +366,17 @@ void main()
 
                 for (int i = 0; i < 20; i++)
                 {
-                    line_check(i+1); // 전체 쭉 스캔해서 다 채워진 줄들을 없애고 위에서 아래로 채운다.
+                    line_check(i+1); // 전체 라인을 다 스캔해서 별이 가득 채워진 줄들을 없애고 위에서 아래로 채운다.
                 }
 
                 x = 3; // 새 블락 생성.
                 y = 1;
+                rotate = 0;
+                which_block++;
+                if (which_block == 2)
+                {
+                    which_block = 0;
+                } 
             }
 
         }
