@@ -91,6 +91,35 @@ int overlap_check(int x, int y)
     return overlap_count;
 }
 
+int overlap_check_rotate()
+{
+    int overlap_count = 0;
+    int rotate_temp = rotate; //rotate 변수는 바꾸면 안됨. 대신할 변수를 지정하였음.
+
+    rotate_temp++;
+    if (rotate_temp == 4)
+    {
+        rotate_temp = 0;
+    }
+
+
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (block_L[rotate_temp][j][i] == 1 && background[j + y][i + x] == 1)
+            {
+                overlap_count++;
+            }
+        }
+    }
+
+    gotoxy(1, 25);
+    printf("overlap_count = %d", overlap_count);
+
+    return overlap_count;
+}
+
 void make_block(int x, int y) {
 
     for (int j = 0; j < 4; j++) {
@@ -266,18 +295,19 @@ void main()
                 }
 
             }
-            else if (key == 'w')
+            else if (key == 'r')
             {
-                delete_block(x, y);
-
-                rotate++;
-
-                if (rotate == 4)
+                int overlap_count = overlap_check_rotate();
+                if (overlap_count == 0)
                 {
-                    rotate = 0;
+                    delete_block(x, y);
+                    rotate++;
+                    if (rotate == 4)
+                    {
+                        rotate = 0;
+                    }
+                    make_block(x, y);
                 }
-
-                make_block(x, y);
             }
         }
 
