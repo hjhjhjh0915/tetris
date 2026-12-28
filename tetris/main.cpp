@@ -5,6 +5,7 @@
 int x = 3;
 int y = 1;
 int count = 0;
+int rotate = 0;
 
 void gotoxy(int x, int y) {
     COORD Pos; // 커서의 좌표를 저장하는 구조체
@@ -29,7 +30,6 @@ char background[22][12] = {
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
-    { 1,0,0,0,0,0,1,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
@@ -39,16 +39,36 @@ char background[22][12] = {
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
-    { 1,0,0,0,0,0,0,0,0,0,0,1 },
+    { 1,1,1,1,1,1,0,1,1,1,1,1 },
+    { 1,1,1,1,1,1,1,1,1,1,1,1 },
     { 1,1,1,1,1,1,1,1,1,1,1,1 },
 };
 
-char block_L[4][4] = {
+char block_L[4][4][4] = {
+{
     { 0,0,0,0 },
     { 0,1,0,0 },
     { 0,1,1,1 },
     { 0,0,0,0 }
-};
+},
+{
+    { 0,0,0,0 },
+    { 0,1,1,0 },
+    { 0,1,0,0 },
+    { 0,1,0,0 }
+},
+{
+    { 0,0,0,0 },
+    { 1,1,1,0 },
+    { 0,0,1,0 },
+    { 0,0,0,0 }
+},
+{
+    { 0,0,1,0 },
+    { 0,0,1,0 },
+    { 0,1,1,0 },
+    { 0,0,0,0 }
+}};
 
 int overlap_check(int x, int y)
 {
@@ -58,7 +78,7 @@ int overlap_check(int x, int y)
     {
         for (int i = 0; i < 4; i++)
         {
-            if (block_L[j][i] == 1 && background[j + y][i + x] == 1)
+            if (block_L[rotate][j][i] == 1 && background[j + y][i + x] == 1)
             {
                 overlap_count++;
             }
@@ -75,7 +95,7 @@ void make_block(int x, int y) {
 
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 4; i++) {
-            if (block_L[j][i] == 1) {
+            if (block_L[rotate][j][i] == 1) {
                 
                 gotoxy(i+x, j + y);
 
@@ -96,7 +116,7 @@ void make_block(int x, int y) {
 void delete_block(int x, int y) {
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 4; i++) {
-            if (block_L[j][i] == 1) {
+            if (block_L[rotate][j][i] == 1) {
                 gotoxy(i+x, j + y);
                 setcolor(7, 0);
 
@@ -165,7 +185,7 @@ void insert_block(int x, int y) //블락값 1을 배경에 반영.
     {
         for (int j = 0; j < 4; j++)
         {
-            if (block_L[j][i] == 1) //블락값이 1이면
+            if (block_L[rotate][j][i] == 1) //블락값이 1이면
             {
                 background[j + y][i + x] = 1; //x, y를 기준으로 하는 i, j 위치에 값을 넣음.
             }
@@ -173,7 +193,32 @@ void insert_block(int x, int y) //블락값 1을 배경에 반영.
     }
 }
 
+void line_check(int line_num)
+{
+    int block_number_in_line = 0;
 
+    for (int i = 0; i < 10; i++)
+    {
+        if (background[20][i + 1] == 1)
+        {
+            block_number_in_line++; // 20번째 줄에 별이 몇개인지 센다.
+        }
+    }
+
+    if (block_number_in_line == 10) // 만약에 한 줄이 별로 모두 차게 되면 (별이 10개가 되면)
+    {
+        for (int j = 20; j > 1; j--) // 이를 맨아랫줄부터 맨윗줄까지 수행한다.
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                background[j][i + 1] = background[j - 1][i + 1]; // 윗줄의 10개 값을 바로 아랫줄에 복사한다.
+            }
+        }
+    }
+
+    make_background();
+    make_background_value();
+}
 
 
 void main()
@@ -223,14 +268,16 @@ void main()
             }
             else if (key == 'w')
             {
-                int overlap_count = overlap_check(x, y-1);
-                if (overlap_count == 0)
+                delete_block(x, y);
+
+                rotate++;
+
+                if (rotate == 4)
                 {
-                    delete_block(x, y);
-                    y--;
-                    make_block(x, y);
+                    rotate = 0;
                 }
 
+                make_block(x, y);
             }
         }
 
@@ -248,9 +295,13 @@ void main()
             }
             else //블락이 바닥에 닿았을 때 블락을 새로 내린다
             {
-
                 insert_block(x, y);
                 make_background_value();
+
+                for (int i = 0; i < 20; i++)
+                {
+                    line_check(i+1); // 전체 쭉 스캔해서 다 채워진 줄들을 없애고 위에서 아래로 채운다.
+                }
 
                 x = 3; // 새 블락 생성.
                 y = 1;
