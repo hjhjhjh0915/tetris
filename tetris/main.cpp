@@ -8,7 +8,8 @@ int which_block = 0;
 const int block_number_counting = 7;
 int total_score = 0;
 int preview_block_num = 0;
-char color_array[block_number_counting] = { 4,9,2,5,6,3,8 };
+int count = 0;
+char color_array[block_number_counting] = { 4,9,2,5,6,3,1 };
 char background[22][12] = {
     { 1,1,1,1,1,1,1,1,1,1,1,1 },
     { 1,0,0,0,0,0,0,0,0,0,0,1 },
@@ -280,7 +281,7 @@ void make_block(int x, int y)
             if (block[which_block][rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
-                setcolor(color_array[which_block], 0);
+                setcolor(color_array[which_block], color_array[which_block]);
                 printf("*");
             }
         }
@@ -294,7 +295,7 @@ void make_ghost_block(int x, int y)
             if (block[which_block][rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
-                setcolor(15, 0);
+                setcolor(8,8);
                 printf("*");
             }
         }
@@ -363,7 +364,7 @@ void make_background()
             if (i == 0 || i == 11 || j == 0 || j == 21)
                 setcolor(7, 0);
             else if (background[j][i] != 0)
-                setcolor(background[j][i], 0);
+                setcolor(background[j][i], background[j][i]);
             else
                 setcolor(7, 0);
 
@@ -448,7 +449,7 @@ void preview_block()
             if (block[preview_block_num][0][j][i] == 1)
             {
                 gotoxy(i + 30, j + 0);
-                setcolor(color_array[preview_block_num], 0);
+                setcolor(color_array[preview_block_num], color_array[preview_block_num]);
                 printf("*");
             }
             else
@@ -487,40 +488,68 @@ void insert_line() // 제일 밑의 줄을 하나 추가하고 모든 줄을 위로 올리는 함수
     {
         for (int i = 0; i < 10; i++)
         {
-            background[j + 1][i] = background[j + 2][i];
+            background[j + 1][i + 1] = background[j + 2][i + 1];
         }
     }
 
     for (int i = 0; i < 10; i++)
     {
-        background[20][i] = temp_background_line[i];
+        background[20][i + 1] = temp_background_line[i]; // temp_background_line 배열은 그냥 i번째 원소로 해야함.
     }
 
     make_background();
     make_background_value();
 }
-
-void main()
+void restart()
 {
+    for (int j = 0; j < 22; j++)
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            if (i == 0 || i == 11 || j == 0 || j == 21)
+                background[j][i] = 1;
+            else
+                background[j][i] = 0;
+        }
+    }
+
+    x = 3;
+    y = 1;
+    rotate = 0;
+    which_block = 0;
+    total_score = 0;
+    preview_block_num = 0;
+
+    system("cls");
     make_background();
     make_background_value();
     calculate_score(0);
     preview_block();
     make_ghost_block(x, ghost_y());
+    make_block(x, y);
+    count = 0;
+
+}
+
+void main()
+{
+    restart();
     
-    int count = 0;
     while (1)
     {
-        
         if (_kbhit())
         {
 
             char key = _getch();
+            
+            if (key == 'p')
+            {
+                restart();
+            }
 
             if (key == 'a')
             {
-                int overlap_count = overlap_check(x-1, y);
-                if (overlap_count == 0)
+                if (overlap_check(x - 1, y) == 0)
                 {
                     delete_block(x, y);
                     delete_ghost_block(x, ghost_y());
@@ -532,8 +561,7 @@ void main()
             }
             else if (key == 'd')
             {
-                int overlap_count = overlap_check(x + 1, y);
-                if (overlap_count == 0)
+                if (overlap_check(x + 1, y) == 0)
                 {
                     delete_block(x, y);
                     delete_ghost_block(x, ghost_y());
@@ -545,8 +573,7 @@ void main()
             }
             else if (key == 's')
             {
-                int overlap_count = overlap_check(x, y+1);
-                if (overlap_count == 0)
+                if (overlap_check(x, y + 1) == 0)
                 {
                     delete_block(x, y);
                     y++;
@@ -556,8 +583,7 @@ void main()
             }
             else if (key == 'r')
             {
-                int overlap_count = overlap_check_rotate(x, y, rotate);
-                if (overlap_count == 0)
+                if (overlap_check_rotate(x, y, rotate) == 0)
                 {
                     delete_block(x, y);
                     delete_ghost_block(x, ghost_y());
@@ -574,9 +600,7 @@ void main()
             {
                 while (1) 
                 {
-                    int overlap_count = overlap_check(x, y + 1);
-
-                    if (overlap_count == 0)
+                    if (overlap_check(x, y + 1) == 0)
                     {
                         delete_block(x, y);
                         y++;
@@ -603,6 +627,8 @@ void main()
 
         if (count == 30)
         {
+            make_ghost_block(x, ghost_y());
+            
             count = 0;
 
             int overlap_count = overlap_check(x, y + 1); //임시로 아래쪽(y+1)을 체크하여 overlap이 있는지 체크한다.
