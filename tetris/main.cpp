@@ -278,8 +278,10 @@ int overlap_check_rotate(int x, int y, int rotate)
 }
 void make_block(int x, int y)
 {
-    for (int j = 0; j < 4; j++) {
-        for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++)
+    {
+        for (int i = 0; i < 4; i++) 
+        {
             if (block[which_block][rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
@@ -292,8 +294,10 @@ void make_block(int x, int y)
 }
 void make_ghost_block(int x, int y)
 {
-    for (int j = 0; j < 4; j++) {
-        for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++) 
+    {
+        for (int i = 0; i < 4; i++) 
+        {
             if (block[which_block][rotate][j][i] == 1)
             {
                 gotoxy(i + x, j + y);
@@ -304,32 +308,10 @@ void make_ghost_block(int x, int y)
     }
     setcolor(7, 0);
 }
-void delete_block(int x, int y) 
+void delete_block(int x, int y)
 {
     for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 4; i++) {
-
-            if (block[which_block][rotate][j][i] == 1) 
-            {
-                gotoxy(i + x, j + y);
-                setcolor(7, 0);
-
-                if (background[j + y][i + x] != 0)
-                    printf("*");
-                else
-                    printf("-");
-
-            }
-            
-        }
-    }
-}
-void delete_ghost_block(int x, int y)
-{
-    for (int j = 0; j < 4; j++) 
-    {
-        for (int i = 0; i < 4; i++) 
-        {
 
             if (block[which_block][rotate][j][i] == 1)
             {
@@ -340,6 +322,7 @@ void delete_ghost_block(int x, int y)
                     printf("*");
                 else
                     printf("-");
+
             }
 
         }
@@ -467,18 +450,17 @@ void preview_block()
 }
 int ghost_y()
 {
-
-    int overlap_check_for_ghost = 1;
+    int overlap_check_for_ghost = 0;
 
     while(1)
     {
-        if (overlap_check(x, y + overlap_check_for_ghost) == 0)
+        if (overlap_check(x, y + overlap_check_for_ghost + 1) == 0)
         {
             overlap_check_for_ghost++;
         }
         else
         {
-            return y + overlap_check_for_ghost - 1;
+            return y + overlap_check_for_ghost;
 
             break;
         }
@@ -558,7 +540,7 @@ void main()
             {
                 if (overlap_check(x - 1, y) == 0)
                 {
-                    delete_ghost_block(x, ghost_y());
+                    delete_block(x, ghost_y());
                     delete_block(x, y);
                     x--;
                     make_ghost_block(x, ghost_y());
@@ -571,7 +553,7 @@ void main()
             {
                 if (overlap_check(x + 1, y) == 0)
                 {
-                    delete_ghost_block(x, ghost_y());
+                    delete_block(x, ghost_y());
                     delete_block(x, y);
                     x++;
                     make_ghost_block(x, ghost_y());
@@ -593,7 +575,7 @@ void main()
             {
                 if (overlap_check_rotate(x, y, rotate) == 0)
                 {
-                    delete_ghost_block(x, ghost_y());
+                    delete_block(x, ghost_y());
                     delete_block(x, y);
                     rotate++;
                     if (rotate == 4)
