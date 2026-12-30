@@ -1,6 +1,8 @@
 #include<stdio.h>
 #include<windows.h> // API 사용을 위한 헤더
 #include<conio.h>
+#include<stdlib.h>
+#include<time.h>
 int x = 3;
 int y = 1;
 int rotate = 0;
@@ -216,7 +218,7 @@ char block[block_number_counting][4][4][4] = {
 }
 }
 };
-char temp_background_line[10] = { 7,7,0,7,7,7,0,7,7,0 };
+char temp_background_line[10];
 
 void gotoxy(int x, int y) {
     COORD Pos; // 커서의 좌표를 저장하는 구조체
@@ -494,7 +496,11 @@ void insert_line() // 제일 밑의 줄을 하나 추가하고 모든 줄을 위로 올리는 함수
 
     for (int i = 0; i < 10; i++)
     {
-        background[20][i + 1] = temp_background_line[i]; // temp_background_line 배열은 그냥 i번째 원소로 해야함.
+        temp_background_line[i] = (rand() % 2) * 7;
+        // temp_background_line 배열에 0과 7로 이루어진 무작위 숫자들을 대입
+
+        background[20][i + 1] = temp_background_line[i];
+        // temp_background_line 배열은 그냥 i번째 원소로 해야함. 안그러면 밀림
     }
 
     make_background();
@@ -502,6 +508,9 @@ void insert_line() // 제일 밑의 줄을 하나 추가하고 모든 줄을 위로 올리는 함수
 }
 void restart()
 {
+
+    srand(time(NULL));
+
     for (int j = 0; j < 22; j++)
     {
         for (int i = 0; i < 12; i++)
@@ -539,23 +548,22 @@ void main()
     {
         if (_kbhit())
         {
-
             char key = _getch();
             
             if (key == 'p')
             {
                 restart();
             }
-
-            if (key == 'a')
+            else if (key == 'a')
             {
                 if (overlap_check(x - 1, y) == 0)
                 {
-                    delete_block(x, y);
                     delete_ghost_block(x, ghost_y());
+                    delete_block(x, y);
                     x--;
-                    make_block(x, y);
                     make_ghost_block(x, ghost_y());
+                    make_block(x, y);
+
                 }
                 
             }
@@ -563,11 +571,11 @@ void main()
             {
                 if (overlap_check(x + 1, y) == 0)
                 {
-                    delete_block(x, y);
                     delete_ghost_block(x, ghost_y());
+                    delete_block(x, y);
                     x++;
-                    make_block(x, y);
                     make_ghost_block(x, ghost_y());
+                    make_block(x, y);
                 }
 
             }
@@ -585,15 +593,15 @@ void main()
             {
                 if (overlap_check_rotate(x, y, rotate) == 0)
                 {
-                    delete_block(x, y);
                     delete_ghost_block(x, ghost_y());
+                    delete_block(x, y);
                     rotate++;
                     if (rotate == 4)
                     {
                         rotate = 0;
                     }
-                    make_block(x, y);
                     make_ghost_block(x, ghost_y());
+                    make_block(x, y);
                 }
             }
             else if (key == ' ')
@@ -666,7 +674,6 @@ void main()
         
         count++;
         Sleep(10);
-
     }
 
 }
